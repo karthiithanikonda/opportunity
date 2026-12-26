@@ -83,8 +83,8 @@ export function Explore() {
         <label>
           <span className="sr">Sort</span>
           <select value={sort} onChange={(event) => set('sort', event.target.value)}>
-            <option value="match">Best match first</option>
-            <option value="deadline">Closing first</option>
+            <option value="match">Best match</option>
+            <option value="deadline">Closing soon</option>
           </select>
         </label>
       </div>

@@ -1,22 +1,41 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { OppRow, TimingTag, usePageTitle } from '../components/ui';
-import { DATA_CHECKED_ON } from '../data/opportunities';
+import { Score } from '../components/Score';
+import { KindIcon, OppRow, TimingTag, usePageTitle } from '../components/ui';
+import { EXAMPLE } from '../data/example';
+import { DATA_CHECKED_ON, OPPORTUNITIES } from '../data/opportunities';
 import { formatDay, timing } from '../lib/dates';
-import { profileReady, rank, skillGaps } from '../lib/match';
-import type { Opportunity } from '../lib/types';
+import { matchOpportunity, profileReady, rank, skillGaps } from '../lib/match';
+import { TYPES, type Opportunity, type OppType } from '../lib/types';
 import { useStore } from '../store';
 
 const closesFirst = (a: Opportunity, b: Opportunity) => (a.deadline ?? '9').localeCompare(b.deadline ?? '9');
 
+const ABOUT: Record<OppType, string> = {
+  Internship: 'Work with a company',
+  Research: 'Work with a professor',
+  Hackathon: 'Build with a team',
+  Competition: 'Solve and win',
+  Scholarship: 'Money for your studies',
+  Programme: 'Mentors, courses and tools',
+};
+
 export function Home() {
-  const { data, opportunities, matches, find } = useStore();
+  const { data, opportunities, matches, find, update, notify } = useStore();
   usePageTitle('Home');
   const open = opportunities.filter((opp) => timing(opp).state !== 'closed');
   const ready = profileReady(data.profile);
 
   if (!ready && data.tracked.length === 0) {
     const next = open.filter((opp) => opp.deadline).sort(closesFirst).slice(0, 5);
+    const sample = open.find((opp) => opp.id === 'cern-openlab-2027') ?? OPPORTUNITIES.find((opp) => opp.id === 'kaggle')!;
+    const match = matchOpportunity(EXAMPLE, sample);
+    const tryExample = () => {
+      const before = data.profile;
+      update((d) => ({ ...d, profile: EXAMPLE }));
+      notify('You are looking at an example student.', () => update((d) => ({ ...d, profile: before })));
+      window.scrollTo(0, 0);
+    };
     return (
       <div className="page">
         <section className="hero">
@@ -49,6 +68,46 @@ export function Home() {
             <p className="muted small">Details checked on {formatDay(DATA_CHECKED_ON)}</p>
           </section>
         </section>
+
+        <section className="browse" aria-labelledby="browse">
+          <h2 id="browse">What are you looking for?</h2>
+          <ul>
+            {TYPES.map((type) => (
+              <li key={type}>
+                <Link to={`/explore?type=${type}`}>
+                  <KindIcon type={type} />
+                  <span>
+                    <strong>{type === 'Research' ? type : `${type}s`}</strong>
+                    <small>{ABOUT[type]}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="example" aria-labelledby="example">
+          <div>
+            <h2 id="example">You see why it fits, not only a number</h2>
+            <p>
+              This is the result of an invented third year student who knows {EXAMPLE.skills.slice(0, 3).join(', ')} and more. Every point comes from a rule that
+              you can read in <Link to="/guide">How it works</Link>.
+            </p>
+            <button className="btn" onClick={tryExample}>
+              Try the site as this student
+            </button>
+          </div>
+          <div className="panel">
+            <h3>{sample.title}</h3>
+            <Score match={match} />
+            <ul className="reasons">
+              {match.reasons.slice(0, 2).map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+            <p className="muted small">Still to learn: {match.missing.join(', ')}</p>
+          </div>
+        </section>
       </div>
     );
   }
@@ -77,6 +136,11 @@ export function Home() {
         </div>
       </header>
 
+      {data.profile.name === EXAMPLE.name && (
+        <p className="callout">
+          This is an example student. <Link to="/profile">Enter your own details</Link> when you are ready.
+        </p>
+      )}
       {!ready && (
         <p className="callout">
           Add your skills to see match scores. <Link to="/profile">Set up my profile</Link>

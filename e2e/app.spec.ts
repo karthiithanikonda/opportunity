@@ -14,8 +14,8 @@ async function addProfile(page: Page) {
   await page.goto('./#/profile');
   await page.getByLabel('Name', { exact: true }).fill('Asha Rao');
   await page.getByLabel('Year of study').selectOption('3');
-  await page.getByLabel('Skills').fill('python, ML, git');
-  await page.getByLabel('Skills').press('Enter');
+  await page.getByLabel('Skills', { exact: true }).fill('python, ML, git');
+  await page.getByLabel('Skills', { exact: true }).press('Enter');
   await page.getByRole('button', { name: 'AI & Machine Learning' }).click();
 }
 
@@ -155,7 +155,7 @@ for (const [name, options] of Object.entries({
         expect(wide, `${path} is too wide`).toBeLessThanOrEqual(0);
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         expect(violations.map((v) => `${path}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([]);
-        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${path.replace('/', '-') || 'home'}.png` });
+        if (process.env.SHOTS) await page.screenshot({ fullPage: true, path: `${process.env.SHOTS}/${name}-${path.replace('/', '-') || 'home'}.png` });
       };
       await look('');
       await addProfile(page);
@@ -169,3 +169,53 @@ for (const [name, options] of Object.entries({
     });
   });
 }
+
+test('a visitor tries the example student, shares a link and keeps the chosen theme', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Try the site as this student' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Hello, Example' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Find the opportunities');
+
+  await page.getByRole('link', { name: /^Hackathons/ }).click();
+  await expect(page.getByRole('button', { name: /^Hackathon/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: /Quantumard/ }).click();
+  await page.getByRole('button', { name: 'Share' }).click();
+  await expect(page.getByText('Link copied.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('#/opportunity/quantumard-2027');
+
+  await page.getByRole('button', { name: 'Use dark mode' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Use light mode' })).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(16, 22, 31)');
+});
+
+test('a new student sets up a profile by tapping suggestions', async ({ page }) => {
+  await page.goto('./#/profile');
+  await page.getByRole('button', { name: 'Web Development' }).click();
+  for (const skill of ['HTML', 'JavaScript', 'React'])
+    await page.getByLabel('Suggested skills').getByRole('button', { name: skill, exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove React' })).toBeVisible();
+  await expect(page.getByText('Next, add your year of study')).toBeVisible();
+  await page.getByLabel('Year of study').selectOption('2');
+  await expect(page.getByText('Next, add a project')).toBeVisible();
+});
+
+test('a student saves from the list and copies a message to a professor', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await addProfile(page);
+  await page.goto('./#/explore?q=cern');
+  const save = page.getByRole('button', { name: /^Save CERN/ });
+  await save.click();
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  await save.click();
+  await expect(save).toHaveAttribute('aria-pressed', 'false');
+  await save.click();
+  await page.getByRole('link', { name: /CERN openlab/ }).click();
+  await page.getByRole('button', { name: 'Copy the message' }).click();
+  await expect(page.getByText('Message copied.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('I am Asha Rao (3rd year');
+  await page.getByLabel('Purpose').selectOption('followUp');
+  await expect(page.getByLabel('Draft')).toHaveValue(/hear about the next step/);
+});

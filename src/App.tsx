@@ -1,5 +1,5 @@
-import { CalendarDays, Compass, FileText, House, ListChecks, Sparkles, UserRound, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { CalendarDays, Compass, FileText, House, ListChecks, Moon, Sparkles, Sun, UserRound, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { AddOwn } from './pages/AddOwn';
 import { Deadlines } from './pages/Deadlines';
@@ -22,6 +22,28 @@ const NAV = [
   { to: '/skills', label: 'Skills', icon: Sparkles },
   { to: '/resume', label: 'Résumé', icon: FileText },
 ];
+
+function ThemeButton() {
+  const [dark, setDark] = useState(() => {
+    const chosen = document.documentElement.dataset.theme;
+    return chosen ? chosen === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+  const change = () => {
+    const theme = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try {
+      localStorage.setItem('opportunity.theme', theme);
+    } catch {
+      // The theme still changes for this visit.
+    }
+  };
+  return (
+    <button className="icon-btn" onClick={change} aria-label={dark ? 'Use light mode' : 'Use dark mode'}>
+      {dark ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+    </button>
+  );
+}
 
 export function App() {
   const { data, toast, closeToast, saved } = useStore();
@@ -58,6 +80,7 @@ export function App() {
               </NavLink>
             ))}
           </nav>
+          <ThemeButton />
           <NavLink to="/profile" className="me">
             <UserRound size={18} aria-hidden />
             <span>{data.profile.name.split(' ')[0] || 'Profile'}</span>

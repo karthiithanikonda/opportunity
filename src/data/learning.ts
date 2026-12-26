@@ -21,15 +21,15 @@ export const LEARNING: Record<string, Resource[]> = {
   'Node.js': [r('Official Node.js guide', 'https://nodejs.org/en/learn')],
   SQL: [r('SQLBolt lessons', 'https://sqlbolt.com/'), r('Kaggle: Intro to SQL', `${KAGGLE}/intro-to-sql`)],
   Git: [r('Pro Git book', 'https://git-scm.com/book/en/v2'), r('GitHub Skills', 'https://skills.github.com/')],
-  Linux: [r('Linux Journey', 'https://linuxjourney.com/')],
+  Linux: [r('Linux Journey', 'https://labex.io/linuxjourney')],
   Docker: [r('Docker: get started', 'https://docs.docker.com/get-started/')],
   Kubernetes: [r('Kubernetes tutorials', 'https://kubernetes.io/docs/tutorials/')],
   AWS: [r('AWS Skill Builder', 'https://skillbuilder.aws/')],
   Azure: [r('Microsoft Learn: Azure', 'https://learn.microsoft.com/en-us/training/azure/')],
   'Machine Learning': [r('Google: Machine Learning Crash Course', 'https://developers.google.com/machine-learning/crash-course'), r('Kaggle: Intro to Machine Learning', `${KAGGLE}/intro-to-machine-learning`)],
-  'Deep Learning': [r('fast.ai course', 'https://course.fast.ai/'), r('Kaggle: Intro to Deep Learning', `${KAGGLE}/intro-to-deep-learning`)],
+  'Deep Learning': [r('fast.ai course', 'https://course.fast.ai/'), r('MIT: Introduction to Deep Learning', 'https://introtodeeplearning.com/')],
   'LLMs & Agents': [r('Hugging Face courses', 'https://huggingface.co/learn')],
-  'Computer Vision': [r('Kaggle: Computer Vision', `${KAGGLE}/computer-vision`)],
+  'Computer Vision': [r('Stanford CS231n: computer vision', 'https://cs231n.stanford.edu/')],
   'Data Analysis': [r('Kaggle: Pandas', `${KAGGLE}/pandas`)],
   'Data Visualization': [r('Kaggle: Data Visualization', `${KAGGLE}/data-visualization`)],
   Statistics: [r('Khan Academy: Statistics', 'https://www.khanacademy.org/math/statistics-probability')],
@@ -42,5 +42,5 @@ export const LEARNING: Record<string, Resource[]> = {
 };
 
 export function resourcesFor(skill: string): Resource[] {
-  return LEARNING[skill] ?? [r(`Search NPTEL and SWAYAM for ${skill}`, `https://swayam.gov.in/explorer?searchText=${encodeURIComponent(skill)}`)];
+  return LEARNING[skill] ?? [r('NPTEL course list', 'https://nptel.ac.in/courses')];
 }

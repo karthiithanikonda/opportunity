@@ -1,9 +1,9 @@
-import { CalendarClock, ChevronRight, MapPin, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, BookOpen, Briefcase, CalendarClock, ChevronRight, Code, FlaskConical, GraduationCap, MapPin, Trophy, X } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { timing } from '../lib/dates';
 import type { Match } from '../lib/match';
-import type { Opportunity } from '../lib/types';
+import type { Opportunity, OppType } from '../lib/types';
 import { useStore } from '../store';
 
 export function usePageTitle(title: string) {
@@ -21,6 +21,24 @@ export function PageHead({ title, children, action }: { title: string; children?
       </div>
       {action}
     </header>
+  );
+}
+
+const KIND_ICONS: Record<OppType, typeof Briefcase> = {
+  Internship: Briefcase,
+  Research: FlaskConical,
+  Hackathon: Code,
+  Competition: Trophy,
+  Scholarship: GraduationCap,
+  Programme: BookOpen,
+};
+
+export function KindIcon({ type }: { type: OppType }) {
+  const Icon = KIND_ICONS[type];
+  return (
+    <span className={`kind ${type}`} aria-hidden>
+      <Icon size={21} />
+    </span>
   );
 }
 
@@ -45,11 +63,12 @@ export function MatchBadge({ match }: { match: Match }) {
 }
 
 export function OppRow({ opp }: { opp: Opportunity }) {
-  const { matches, trackedFor } = useStore();
+  const { matches, trackedFor, track, untrack } = useStore();
   const match = matches.get(opp.id);
   const tracked = trackedFor(opp.id);
   return (
     <li className="opp">
+      <KindIcon type={opp.type} />
       <div className="opp-main">
         <p className="opp-type">
           {opp.type}
@@ -78,6 +97,16 @@ export function OppRow({ opp }: { opp: Opportunity }) {
         )}
         <ChevronRight className="chev" size={20} aria-hidden />
       </div>
+      <button
+        className="icon-btn save"
+        aria-pressed={!!tracked}
+        aria-label={`Save ${opp.title}`}
+        // Later stages hold work, so this button does not remove them.
+        disabled={!!tracked && tracked.stage !== 'Saved'}
+        onClick={() => (tracked ? untrack(opp.id) : track(opp))}
+      >
+        {tracked ? <BookmarkCheck size={21} aria-hidden /> : <Bookmark size={21} aria-hidden />}
+      </button>
     </li>
   );
 }

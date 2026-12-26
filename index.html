@@ -4,10 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Find internships, hackathons, research programmes and scholarships that fit your skills, and finish every application on time. Free, with no account." />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10161f" />
+    <meta name="theme-color" content="#0b57b7" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="OpportUnity: opportunities that fit you" />
+    <meta property="og:description" content="Internships, hackathons, research and scholarships for students in India, matched to your skills." />
+    <meta property="og:url" content="https://karthiithanikonda.github.io/opportunity/" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/karthiithanikonda/opportunity/main/docs/dashboard.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <title>OpportUnity</title>
+    <title>OpportUnity: internships, hackathons and scholarships for students</title>
+    <script>
+      // Runs before the page is drawn, so the chosen theme does not flash.
+      try {
+        const theme = localStorage.getItem('opportunity.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

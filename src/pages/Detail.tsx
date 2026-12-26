@@ -1,14 +1,14 @@
-import { ArrowLeft, Bookmark, CalendarPlus, ExternalLink, MapPin, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bookmark, CalendarPlus, ExternalLink, MapPin, Share2, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Empty, SkillTags, TimingTag, usePageTitle } from '../components/ui';
+import { Empty, KindIcon, SkillTags, TimingTag, usePageTitle } from '../components/ui';
+import { MessageDraft } from '../components/MessageDraft';
+import { Score } from '../components/Score';
 import { TaskList } from '../components/TaskList';
 import { download, googleCalendarUrl, toIcs } from '../lib/calendar';
 import { formatDay, timing } from '../lib/dates';
-import { profileReady, WEIGHTS, type Part } from '../lib/match';
+import { profileReady } from '../lib/match';
 import { STAGES, YEARS, type Stage } from '../lib/types';
 import { useStore } from '../store';
-
-const PART_NAMES: Record<Part, string> = { skills: 'Skills', field: 'Field', projects: 'Projects', interests: 'Interests' };
 
 export function Detail() {
   const { id = '' } = useParams();
@@ -31,6 +31,20 @@ export function Detail() {
   const tracked = trackedFor(opp.id);
   const { state } = timing(opp);
 
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      // Phones open their own share menu, for example with WhatsApp. Computers copy the link.
+      if (window.matchMedia('(pointer: coarse)').matches && 'share' in navigator) await navigator.share({ title: opp.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        notify('Link copied.');
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) notify('The link could not be copied. Copy it from the address bar.');
+    }
+  };
+
   const remove = () => {
     const entry = trackedFor(opp.id);
     update((d) => ({ ...d, own: d.own.filter((o) => o.id !== opp.id), tracked: d.tracked.filter((t) => t.oppId !== opp.id) }));
@@ -44,9 +58,14 @@ export function Detail() {
         <ArrowLeft size={16} aria-hidden /> All opportunities
       </Link>
       <header className="detail-head">
-        <p className="opp-type">{opp.type}</p>
-        <h1>{opp.title}</h1>
-        <p className="muted">{opp.organiser}</p>
+        <div className="detail-title">
+          <KindIcon type={opp.type} />
+          <div>
+            <p className="opp-type">{opp.type}</p>
+            <h1>{opp.title}</h1>
+            <p className="muted">{opp.organiser}</p>
+          </div>
+        </div>
         <p className="opp-facts">
           <TimingTag opp={opp} />
           <span>
@@ -71,6 +90,11 @@ export function Detail() {
                 Calendar file
               </button>
             </>
+          )}
+          {opp.source !== 'own' && (
+            <button className="btn" onClick={() => void share()}>
+              <Share2 size={16} aria-hidden /> Share
+            </button>
           )}
         </div>
       </header>
@@ -155,6 +179,7 @@ export function Detail() {
               </button>
             </section>
           )}
+          {tracked && <MessageDraft key={opp.id} opp={opp} match={match} />}
         </div>
 
         <section className="panel" aria-labelledby="fit">
@@ -171,27 +196,7 @@ export function Detail() {
               </>
             )
           ) : (
-            <>
-              <p className="score">
-                <strong>{match.score}%</strong> match
-              </p>
-              <ul className="bars">
-                {(Object.keys(WEIGHTS) as Part[]).map((part) => {
-                  const points = Math.round(match.parts![part] * WEIGHTS[part]);
-                  return (
-                    <li key={part}>
-                      <span>{PART_NAMES[part]}</span>
-                      <span className="bar" aria-hidden>
-                        <span style={{ width: `${match.parts![part] * 100}%` }} />
-                      </span>
-                      <span className="num">
-                        {points} of {WEIGHTS[part]}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
+            <Score match={match} />
           )}
           {match.reasons.length > 0 && (
             <ul className="reasons">

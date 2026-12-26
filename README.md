@@ -14,12 +14,13 @@ A website that helps students in India find internships, research programmes, ha
 | Explore | Search and filters for type, field, year of study and online work |
 | Opportunity | The match score with reasons, missing skills, rules, dates and the official link |
 | Tracker | A board from Saved to Result, with steps and notes for each application |
+| Messages | A first draft to ask for a recommendation letter, ask a question or follow up |
 | Deadlines | A month calendar, and a calendar file with reminders 7 days and 1 day before |
 | Skills | The missing skills that help with the most opportunities, with free courses |
 | Résumé | Nine basic checks, the skills found in a PDF, and a comparison with a role or job description |
 | Profile | Skills, projects, fields and interests, and a backup file to move to another device |
 
-Students can also add opportunities they found themselves. The site works on phones, by keyboard, and in light and dark mode.
+Students can also add opportunities they found themselves. The site works on phones, by keyboard, and in light and dark mode. Visitors can try it as an example student before they enter their own details.
 
 ## The match score
 

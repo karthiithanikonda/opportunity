@@ -1,42 +1,32 @@
 :root {
-  color-scheme: light;
-  --bg: #ffffff;
-  --panel: #f3f6fa;
-  --ink: #14202e;
-  --muted: #55636f;
-  --line: #d9e0e7;
-  --field: #8794a1;
-  --brand: #0b57b7;
-  --brand-ink: #ffffff;
-  --brand-soft: #e3eefb;
-  --good: #146c43;
-  --good-soft: #e2f3ea;
-  --warn: #8a4b00;
-  --warn-soft: #fdf0d9;
-  --bad: #b3261e;
-  --bad-soft: #fcebe9;
+  /* light-dark() follows color-scheme, which the switch in the header changes through data-theme. */
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #10161f);
+  --panel: light-dark(#f3f6fa, #18212d);
+  --ink: light-dark(#14202e, #e8edf3);
+  --muted: light-dark(#55636f, #a3b0bd);
+  --line: light-dark(#d9e0e7, #2c3846);
+  --field: light-dark(#8794a1, #6d7c8b);
+  --brand: light-dark(#0b57b7, #7db4ff);
+  --brand-ink: light-dark(#ffffff, #0b1a2e);
+  --brand-soft: light-dark(#e3eefb, #1b2f4a);
+  --good: light-dark(#146c43, #7fd6a6);
+  --good-soft: light-dark(#e2f3ea, #16352a);
+  --warn: light-dark(#8a4b00, #f5c069);
+  --warn-soft: light-dark(#fdf0d9, #3a2c12);
+  --bad: light-dark(#b3261e, #ff9d94);
+  --bad-soft: light-dark(#fcebe9, #43201d);
+  --internship: light-dark(#0b57b7, #7db4ff);
+  --research: light-dark(#6b3fa0, #c9a7f5);
+  --hackathon: light-dark(#a34700, #ffb27a);
+  --competition: light-dark(#a3245a, #ff9dc3);
+  --scholarship: light-dark(#146c43, #7fd6a6);
+  --programme: light-dark(#0b6470, #7ed3de);
   --radius: 8px;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #10161f;
-    --panel: #18212d;
-    --ink: #e8edf3;
-    --muted: #a3b0bd;
-    --line: #2c3846;
-    --field: #6d7c8b;
-    --brand: #7db4ff;
-    --brand-ink: #0b1a2e;
-    --brand-soft: #1b2f4a;
-    --good: #7fd6a6;
-    --good-soft: #16352a;
-    --warn: #f5c069;
-    --warn-soft: #3a2c12;
-    --bad: #ff9d94;
-    --bad-soft: #43201d;
-  }
-}
+/* The build rewrites light-dark() for older browsers. That works only when color-scheme is set here and not in a script. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -124,11 +114,31 @@ input.sr:focus-visible + .file-label { outline: 3px solid var(--brand); outline-
 .board li a:hover { text-decoration: underline; }
 .board > p { margin-top: 0.9rem; }
 
+/* The first page, below the hero */
+.browse { padding: 1.5rem 0 3.5rem; }
+.browse ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.1rem; }
+.browse a { display: flex; align-items: center; gap: 0.9rem; padding: 0.95rem 1rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; }
+.browse a:hover { border-color: var(--brand); background: var(--panel); }
+.browse strong, .browse small { display: block; }
+.browse small { color: var(--muted); font-size: 0.9rem; }
+.example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4rem; align-items: center; padding: 3.5rem 0; border-top: 1px solid var(--line); }
+.example h2, .browse h2 { font-size: 1.6rem; letter-spacing: -0.02em; }
+.example h2 + p { color: var(--muted); margin: 0.7rem 0 1.3rem; }
+
+/* Kinds of opportunity. The name is always written next to the icon, so colour is never the only sign. */
+.kind { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 10px; color: var(--kind); background: color-mix(in srgb, var(--kind) 13%, var(--bg)); }
+.kind.Internship { --kind: var(--internship); }
+.kind.Research { --kind: var(--research); }
+.kind.Hackathon { --kind: var(--hackathon); }
+.kind.Competition { --kind: var(--competition); }
+.kind.Scholarship { --kind: var(--scholarship); }
+.kind.Programme { --kind: var(--programme); }
+
 /* Opportunity list */
 .opps { border-top: 1px solid var(--line); }
-.opp { position: relative; display: flex; justify-content: space-between; gap: 1.25rem; padding: 1.15rem 0.75rem; border-bottom: 1px solid var(--line); }
+.opp { position: relative; display: flex; gap: 1.1rem; padding: 1.15rem 0.75rem; border-bottom: 1px solid var(--line); }
 .opp:hover { background: var(--panel); }
-.opp-main { min-width: 0; }
+.opp-main { min-width: 0; flex: 1; }
 .opp h3 { font-size: 1.08rem; }
 .opp h3 a { color: var(--ink); text-decoration: none; }
 .opp:hover h3 a { color: var(--brand); }
@@ -140,6 +150,11 @@ input.sr:focus-visible + .file-label { outline: 3px solid var(--brand); outline-
 .stage-tag { background: var(--brand-soft); color: var(--brand); padding: 0.05rem 0.5rem; border-radius: 5px; font-size: 0.8rem; }
 .opp-facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.45rem; font-size: 0.92rem; color: var(--muted); }
 .opp-side { display: grid; justify-items: end; align-content: center; gap: 0.15rem; flex: none; text-align: right; }
+/* Sits above the link that covers the row. */
+.save { position: relative; z-index: 1; align-self: center; }
+.save[aria-pressed='true'] { color: var(--brand); }
+.save:hover:not(:disabled) { background: var(--brand-soft); color: var(--brand); }
+.save:disabled { cursor: default; }
 .opp-side .chev { color: var(--muted); }
 .timing { white-space: nowrap; font-weight: 600; font-size: 0.92rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.3rem; }
 .timing.urgent { color: var(--bad); }
@@ -187,7 +202,17 @@ input[type='checkbox'] { width: 1.15rem; height: 1.15rem; accent-color: var(--br
 .tags button:hover { background: var(--bg); }
 .projects li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); margin-bottom: 0.9rem; }
 
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin: 0.9rem 0; font-size: 0.92rem; }
+.quick button { min-height: 34px; padding: 0.15rem 0.7rem; border: 1px dashed var(--field); border-radius: 6px; background: none; font-weight: 600; }
+.quick button:hover { border-style: solid; background: var(--panel); }
+.setup { display: grid; gap: 0.55rem; margin-bottom: 1.75rem; }
+.setup progress { width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; appearance: none; background: var(--line); }
+.setup progress::-webkit-progress-bar { background: var(--line); }
+.setup progress::-webkit-progress-value { background: var(--brand); }
+.setup progress::-moz-progress-bar { background: var(--brand); }
+
 /* Detail */
+.detail-title { display: flex; gap: 1.1rem; align-items: flex-start; }
 .back { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
 .detail-head { padding: 1rem 0 1.75rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
 .detail-head h1 { margin: 0.15rem 0 0.3rem; }
@@ -271,6 +296,10 @@ footer p:last-child { display: flex; gap: 1.4rem; }
 @media (max-width: 860px) {
   .split, .split.even, .hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .hero { padding: 1rem 0; }
+  .example { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 2.5rem 0; }
+  .browse ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topbar .icon-btn { margin-left: auto; }
+  .topbar-in { gap: 0.5rem; }
   #root { padding-bottom: 64px; }
   .topbar-in { justify-content: space-between; min-height: 56px; }
   .topbar nav { position: fixed; inset: auto 0 0; margin: 0; padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -287,13 +316,18 @@ footer p:last-child { display: flex; gap: 1.4rem; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .opp { padding: 1rem 0; gap: 0.6rem; }
   .opp-side .chev { display: none; }
+  .save { align-self: flex-start; margin: -0.4rem -0.6rem 0 -0.4rem; }
+  .opp .kind { width: 36px; height: 36px; }
+  .browse a { flex-direction: column; align-items: flex-start; height: 100%; padding: 0.85rem; gap: 0.55rem; }
+  .browse .kind { width: 36px; height: 36px; }
   .opp-side { align-content: start; max-width: 6.2rem; }
   .facts div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
   .gap-top { grid-template-columns: 1fr auto; }
   .gap-top .bar { grid-row: 2; grid-column: 1 / -1; }
   .day { min-height: 46px; text-align: center; }
   .day a { font-size: 0; height: 10px; padding: 0; background: var(--brand); }
-  .filters select { flex: 1 1 40%; }
+  .filters label:not(.search) { flex: 1 1 40%; }
+  .filters select { width: 100%; }
 }
 @media print {
   .topbar, footer, .toast-area { display: none; }

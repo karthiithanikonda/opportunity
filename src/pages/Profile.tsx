@@ -6,8 +6,22 @@ import { download } from '../lib/calendar';
 import { toDay } from '../lib/dates';
 import { SKILL_NAMES, uniqueSkills } from '../lib/skills';
 import { newId, parseData } from '../lib/storage';
-import { FIELDS, YEARS, type Profile, type Year } from '../lib/types';
+import { FIELDS, YEARS, type Field, type Profile, type Year } from '../lib/types';
 import { useStore } from '../store';
+
+/** Common first skills for each field, offered as buttons so that a student does not have to type them. */
+const STARTERS: Record<Field, string[]> = {
+  'AI & Machine Learning': ['Python', 'Machine Learning', 'Deep Learning', 'PyTorch', 'LLMs & Agents'],
+  'Data Science': ['Python', 'SQL', 'Data Analysis', 'Statistics', 'Excel'],
+  'Web Development': ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js'],
+  'Cloud & DevOps': ['Linux', 'Docker', 'AWS', 'Git', 'CI/CD'],
+  Cybersecurity: ['Networking', 'Linux', 'Network Security', 'Ethical Hacking'],
+  'Robotics & Hardware': ['C', 'Embedded Systems', 'IoT', 'Electronics', 'Robotics'],
+  'Core Engineering': ['CAD', 'MATLAB', 'Excel', 'Python'],
+  'Science Research': ['Research Writing', 'Lab Skills', 'Data Analysis', 'Statistics'],
+  'Business & Startups': ['Communication', 'Product Thinking', 'Leadership', 'Excel'],
+};
+const COMMON = ['Python', 'Java', 'C', 'SQL', 'Git', 'HTML', 'Excel', 'Communication'];
 
 export function ProfilePage() {
   const { data, update, reset, notify } = useStore();
@@ -19,6 +33,19 @@ export function ProfilePage() {
   usePageTitle('Profile');
 
   const set = (change: Partial<Profile>) => update((d) => ({ ...d, profile: { ...d.profile, ...change } }));
+
+  const steps: [boolean, string][] = [
+    [profile.year !== null, 'your year of study, to hide what you cannot apply to'],
+    [profile.fields.length > 0, 'a field, worth up to 20 points'],
+    [profile.skills.length >= 3, 'at least 3 skills, worth up to 50 points'],
+    [profile.projects.length > 0, 'a project, worth up to 20 points'],
+    [profile.interests.length > 0, 'an interest, worth up to 10 points'],
+  ];
+  const done = steps.filter(([ok]) => ok).length;
+  const next = steps.find(([ok]) => !ok);
+  const offers = [...new Set(profile.fields.length ? profile.fields.flatMap((field) => STARTERS[field]) : COMMON)]
+    .filter((skill) => !profile.skills.includes(skill))
+    .slice(0, 8);
 
   const addProject = (event: FormEvent) => {
     event.preventDefault();
@@ -49,6 +76,11 @@ export function ProfilePage() {
       <PageHead title="Profile" action={profile.skills.length > 0 && <Link className="btn primary" to="/explore">See my matches</Link>}>
         Everything saves by itself in this browser.
       </PageHead>
+
+      <div className="setup">
+        <p>{next ? <>Next, add {next[1]}.</> : 'Your profile is complete.'}</p>
+        <progress aria-label="Profile progress" value={done} max={steps.length} />
+      </div>
 
       <section className="form-section">
         <h2>About you</h2>
@@ -81,6 +113,21 @@ export function ProfilePage() {
 
       <section className="form-section">
         <h2>What you can do</h2>
+        <fieldset className="field">
+          <legend>Your fields</legend>
+          <div className="chips">
+            {FIELDS.map((field) => (
+              <button
+                type="button"
+                key={field}
+                aria-pressed={profile.fields.includes(field)}
+                onClick={() => set({ fields: profile.fields.includes(field) ? profile.fields.filter((f) => f !== field) : [...profile.fields, field] })}
+              >
+                {field}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <TagInput
           label="Skills"
           hint="Type a skill and press Enter. Separate several with commas."
@@ -89,6 +136,17 @@ export function ProfilePage() {
           onAdd={(items) => set({ skills: uniqueSkills([...profile.skills, ...items]) })}
           onRemove={(item) => set({ skills: profile.skills.filter((s) => s !== item) })}
         />
+        {offers.length > 0 && (
+          <div className="quick" role="group" aria-label="Suggested skills">
+            <span className="muted">Tap what you know:</span>
+            {offers.map((skill) => (
+              <button type="button" key={skill} onClick={() => set({ skills: uniqueSkills([...profile.skills, skill]) })}>
+                <span aria-hidden>+ </span>
+                {skill}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="hint">
           Have a résumé? <Link to="/resume">Find the skills in it</Link>
         </p>
@@ -120,22 +178,7 @@ export function ProfilePage() {
       </section>
 
       <section className="form-section">
-        <h2>What you want</h2>
-        <fieldset className="field">
-          <legend>Fields</legend>
-          <div className="chips">
-            {FIELDS.map((field) => (
-              <button
-                type="button"
-                key={field}
-                aria-pressed={profile.fields.includes(field)}
-                onClick={() => set({ fields: profile.fields.includes(field) ? profile.fields.filter((f) => f !== field) : [...profile.fields, field] })}
-              >
-                {field}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <h2>What you enjoy</h2>
         <TagInput
           label="Interests"
           hint="Topics you enjoy, such as health, open source or sports."
